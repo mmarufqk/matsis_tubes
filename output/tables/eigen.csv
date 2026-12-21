@@ -1,0 +1,20 @@
+model,re,im
+open-loop 5x5,-61.9452,0.0
+open-loop 5x5,-11.3708,0.0
+open-loop 5x5,-0.9131,-52.3728
+open-loop 5x5,-0.9131,52.3728
+open-loop 5x5,61.2379,0.0
+closed-loop 5x5 (pole placement),-45.0,0.0
+closed-loop 5x5 (pole placement),-30.0,0.0
+closed-loop 5x5 (pole placement),-11.3708,0.0
+closed-loop 5x5 (pole placement),-5.0,-50.0
+closed-loop 5x5 (pole placement),-5.0,50.0
+closed-loop 5x5 (K LQR),-61.9452,0.0
+closed-loop 5x5 (K LQR),-61.2379,0.0
+closed-loop 5x5 (K LQR),-11.3714,0.0
+closed-loop 5x5 (K LQR),-0.9131,-52.3728
+closed-loop 5x5 (K LQR),-0.9131,52.3728
+closed-loop 4x4 (K LQR paper),-60.5525,-10.6694
+closed-loop 4x4 (K LQR paper),-60.5525,10.6694
+closed-loop 4x4 (K LQR paper),-2.8515,-50.7364
+closed-loop 4x4 (K LQR paper),-2.8515,50.7364

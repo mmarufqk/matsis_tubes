@@ -1,0 +1,16 @@
+item,nilai
+waktu_run,2026-12-01 22:36:19
+selisih_eigen_maks_vs_paper,0.3621
+catatan_selisih,Selisih ~0.36 berasal dari angka paper yang tidak konsisten dengan persamaan (14); dilaporkan apa adanya
+open_loop_stabil,False
+jumlah_perubahan_tanda_routh,1
+rank_Mc,5
+rank_Mo,5
+eigen_maks_real,61.23787077491293
+param_C,0.0013191683962430084
+param_i0,21.15638415860959
+param_omega1,72.72014200823452
+param_eta1,0.01741950379359953
+param_a,12.5
+param_mg,540.6539075831644
+param_mb,10

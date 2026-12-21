@@ -1,0 +1,4 @@
+model,t_10mm_s,t_settle_2persen_s,undershoot_persen,celah_maks_mm,i_maks_dev_A,u_maks_dev_V
+pole placement 5x5,0.454,0.67,2.4,14.328,9.97,108.913
+K LQR 5x5,0.198,3.26,24.61,13.136,6.835,162.115
+K LQR paper 4x4 (arus perintah),0.118,1.018,24.4,12.0,8.2,nan
