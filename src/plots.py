@@ -18,6 +18,12 @@ from pathlib import Path
 import matplotlib
 matplotlib.use("Agg")  # simpan ke file, tanpa jendela
 import matplotlib.pyplot as plt
+
+plt.rcParams.update({
+    "font.family": "serif",
+    "font.serif": ["Times New Roman", "Nimbus Roman", "DejaVu Serif"],
+    "mathtext.fontset": "stix",
+})
 import numpy as np
 
 from src.control import K_LQR_PAPER, POLES_PP, lqr_5x5, pole_placement
@@ -29,14 +35,13 @@ OUT_FIG = ROOT / "output" / "figures"
 OUT_TAB = ROOT / "output" / "tables"
 
 
-def plot_eigen(p):
+def _seri_eigen(p):
     A, B = build_AB(p)
     A4, B4 = model_4x4(A)
     K5 = pole_placement(A, B, POLES_PP)
     K_lq5 = lqr_5x5(A, B)
     K4 = K_LQR_PAPER.reshape(1, 4)
-
-    seri = [
+    return [
         (np.linalg.eigvals(A), dict(marker="x", s=80, c="red"),
          "Open-loop 5x5"),
         (np.linalg.eigvals(A - B @ K5),
@@ -50,30 +55,38 @@ def plot_eigen(p):
          "Closed-loop 4x4 (K LQR paper)"),
     ]
 
-    def gambar(ax):
-        for lam, gaya, label in seri:
-            ax.scatter(lam.real, lam.imag, label=label, **gaya)
-        ax.axvline(0, color="k", lw=0.8)
-        ax.axhline(0, color="k", lw=0.8)
-        ax.grid(alpha=0.3)
 
-    fig, ax = plt.subplots(figsize=(6, 5))
-    gambar(ax)
-    ax.set_xlabel("Re(λ) [1/s]")
-    ax.set_ylabel("Im(λ) [1/s]")
-    ax.set_title("Nilai eigen open-loop dan closed-loop")
-    ax.legend(fontsize=8, loc="upper right")
+def _gambar_eigen(ax, seri):
+    for lam, gaya, label in seri:
+        ax.scatter(lam.real, lam.imag, label=label, **gaya)
+    ax.axvline(0, color="k", lw=0.8)
+    ax.axhline(0, color="k", lw=0.8)
+    ax.set_xlabel(r"Re($\lambda$) [1/s]")
+    ax.set_ylabel(r"Im($\lambda$) [1/s]")
+    ax.grid(alpha=0.3)
 
-    # Inset: zoom ke area dekat sumbu imajiner, tempat pasangan kompleks berkumpul
-    axin = ax.inset_axes([0.55, 0.08, 0.4, 0.38])
-    gambar(axin)
-    axin.set_xlim(-7, 1)
-    axin.set_ylim(-60, 60)
-    axin.set_title("zoom dekat sumbu imajiner", fontsize=8)
-    axin.tick_params(labelsize=7)
 
+def plot_eigen(p):
+    seri = _seri_eigen(p)
+
+    # Gambar 1: tampilan penuh seluruh nilai eigen
+    fig, ax = plt.subplots(figsize=(7, 5))
+    _gambar_eigen(ax, seri)
+    ax.set_title("Nilai eigen open-loop dan lingkar tertutup")
+    ax.legend(fontsize=9, loc="upper right")
     fig.tight_layout()
-    fig.savefig(OUT_FIG / "eigen_lingkar.png", dpi=200)
+    fig.savefig(OUT_FIG / "eigen_lingkar_penuh.png", dpi=300)
+    plt.close(fig)
+
+    # Gambar 2: perbesaran dekat sumbu imajiner
+    fig, ax = plt.subplots(figsize=(7, 5))
+    _gambar_eigen(ax, seri)
+    ax.set_xlim(-13, 3)
+    ax.set_ylim(-60, 60)
+    ax.set_title("Perbesaran dekat sumbu imajiner")
+    ax.legend(fontsize=9, loc="best")
+    fig.tight_layout()
+    fig.savefig(OUT_FIG / "eigen_lingkar_zoom.png", dpi=300)
     plt.close(fig)
 
 
