@@ -45,7 +45,7 @@ def lqr_4x4(A, B, R=R_LQR):
 # Kutub target pole placement yang dipakai (lolos batas arus dan celah).
 POLES_PP = np.array([-5 + 50j, -5 - 50j, -11.3708, -30.0, -45.0])
 
-# Pembanding untuk slide: ditolak karena i_maks 94.8 A dan celah maks 51 mm.
+# Pembanding: frekuensi osilasi lebih rendah. i_maks dan celah maks dihitung di simulate.py.
 POLES_PP_HALUS = np.array([-8 + 20j, -8 - 20j, -11.3708, -15.0, -30.0])
 
 

@@ -60,13 +60,13 @@
     "sumber": "dihitung dari C dan mb lewat persamaan kesetimbangan (11)"
   },
   "omega1": {
-    "nilai": 72.72014200823452,
+    "nilai": 72.72014200273509,
     "satuan": "rad/s",
     "status": "kalibrasi",
     "sumber": "kalibrasi terhadap nilai eigen paper, selisih eigen maks 0.362"
   },
   "eta1": {
-    "nilai": 0.01741950379359953,
+    "nilai": 0.017419503637423523,
     "satuan": "-",
     "status": "kalibrasi",
     "sumber": "kalibrasi terhadap nilai eigen paper"
@@ -78,7 +78,7 @@
     "sumber": "asumsi a = lg/2 (tengah bentang)"
   },
   "mg": {
-    "nilai": 540.6539075831644,
+    "nilai": 540.653908142584,
     "satuan": "kg",
     "status": "asumsi",
     "sumber": "turunan dari phi^2 = 2/mg dengan a = lg/2"

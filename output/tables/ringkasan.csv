@@ -1,16 +1,40 @@
 item,nilai
-waktu_run,2026-12-01 22:36:19
+waktu_run,2026-12-21 20:12:17
 selisih_eigen_maks_vs_paper,0.3621
-catatan_selisih,Selisih ~0.36 berasal dari angka paper yang tidak konsisten dengan persamaan (14); dilaporkan apa adanya
+selisih_K4x4_maks_persen,10.13
 open_loop_stabil,False
 jumlah_perubahan_tanda_routh,1
 rank_Mc,5
 rank_Mo,5
-eigen_maks_real,61.23787077491293
+eigen_maks_real,61.237870758904926
+pp5_t_10mm_s,0.454
+pp5_t_settle_2persen_s,0.67
+pp5_undershoot_%,2.3993
+pp5_celah_maks_mm,14.3284
+pp5_i_maks_A,31.1262
+pp5_u_maks_V,172.3821
+lqr5_t_10mm_s,0.198
+lqr5_t_settle_2persen_s,3.26
+lqr5_undershoot_%,24.6051
+lqr5_celah_maks_mm,13.1361
+lqr5_i_maks_A,27.9911
+lqr5_u_maks_V,225.5844
+lqr4_t_10mm_s,0.118
+lqr4_t_settle_2persen_s,1.018
+lqr4_undershoot_%,24.4029
+lqr4_celah_maks_mm,12.0
+lqr4_i_maks_A,29.3564
+lqr4_u_maks_V,nan
+pp5_halus_t_10mm_s,0.722
+pp5_halus_t_settle_2persen_s,0.934
+pp5_halus_undershoot_%,0.5217
+pp5_halus_celah_maks_mm,51.3795
+pp5_halus_i_maks_A,115.9342
+pp5_halus_u_maks_V,474.8408
 param_C,0.0013191683962430084
 param_i0,21.15638415860959
-param_omega1,72.72014200823452
-param_eta1,0.01741950379359953
+param_omega1,72.72014200273509
+param_eta1,0.017419503637423523
 param_a,12.5
-param_mg,540.6539075831644
+param_mg,540.653908142584
 param_mb,10

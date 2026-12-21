@@ -10,7 +10,7 @@ Jalankan dari root project (venv aktif):
 import numpy as np
 from scipy.linalg import expm
 
-from src.control import K_LQR_PAPER, POLES_PP, lqr_5x5, pole_placement
+from src.control import K_LQR_PAPER, POLES_PP, POLES_PP_HALUS, lqr_5x5, pole_placement
 from src.model import build_AB, build_C, load_params
 
 T_END = 10.0
@@ -46,10 +46,14 @@ def metrik(gap, i, u, t, p):
     Arus dan tegangan dilaporkan sebagai nilai absolut:
     - i_maks_A : max |i0 + Δi|
     - u_maks_V : max |u0 + Δu|, u0 = R i0 (NaN untuk model 4x4)
-    - t_10mm_s         : waktu pertama celah <= 10 mm
-    - t_settle_2persen : waktu terakhir celah keluar dari band +-2% simpangan awal
-    - undershoot_%     : undershoot di bawah 10 mm, relatif terhadap simpangan awal
-    - celah_maks_mm    : puncak celah absolut
+    - t_10mm_s         : waktu sampel pertama saat celah absolut <= 10 mm
+                         (deviasi <= 0); NaN kalau tidak pernah tercapai
+    - t_settle_2persen : waktu sampel terakhir saat |deviasi| > 2% x 2 mm
+                         (= 0,04 mm) dari titik setimbang; kalau masih di luar
+                         band sampai T_END, nilainya T_END (belum settle)
+    - undershoot_%     : celah turun di bawah 10 mm sebesar (deviasi negatif
+                         maks) / 2 mm x 100; 0 kalau tidak pernah di bawah 10 mm
+    - celah_maks_mm    : puncak celah absolut (z0 + deviasi maks), dalam mm
     """
     base = GAP0_DEV
     tol = 0.02 * base
@@ -86,6 +90,7 @@ def run():
     desain5 = {
         "pp5": pole_placement(A, B, POLES_PP),
         "lqr5": lqr_5x5(A, B),
+        "pp5_halus": pole_placement(A, B, POLES_PP_HALUS),
     }
     for nama, K in desain5.items():
         X = respon(A - B @ K, x0, t)
@@ -108,7 +113,7 @@ def run():
 
     print(f"{'Model':16s} {'t_10mm':>8s} {'t_settle':>9s} {'undershoot%':>11s} "
           f"{'celah_maks':>11s} {'i_maks':>8s} {'u_maks':>8s}")
-    for nama, label in [("pp5", "PP 5x5"), ("lqr5", "LQR 5x5"), ("lqr4", "LQR paper 4x4")]:
+    for nama, label in [("pp5", "PP 5x5"), ("lqr5", "LQR 5x5"), ("lqr4", "LQR paper 4x4"), ("pp5_halus", "PP halus (pemb.)")]:
         m = metrik(hasil[f"gap_{nama}"], hasil[f"i_{nama}"], hasil[f"u_{nama}"], t, p)
         print(f"{label:16s} {m['t_10mm_s']:8.3f} {m['t_settle_2persen_s']:9.3f} "
               f"{m['undershoot_%']:11.2f} {m['celah_maks_mm']:11.3f} "

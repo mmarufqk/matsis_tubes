@@ -18,7 +18,9 @@ from src import calibrate as kalibrasi
 from src import control
 from src import plots
 from src.analysis import rank_Mc, rank_Mo, routh_stabil
+from src.control import K_LQR_PAPER, lqr_4x4
 from src.model import build_AB, build_C, load_params
+from src.simulate import metrik, run as simulasi_run
 from src.report import Tee, waktu_sekarang
 
 ROOT = Path(__file__).resolve().parent
@@ -49,18 +51,66 @@ def selisih_eigen(p):
     return float(np.max(np.abs(a - b)))
 
 
-def tulis_ringkasan(p, sifat, err):
+OUT_FIG = ROOT / "output" / "figures"
+NAMA_DESAIN = [
+    ("pp5", "pole placement 5x5"),
+    ("lqr5", "K LQR 5x5"),
+    ("lqr4", "K LQR paper 4x4"),
+    ("pp5_halus", "pole placement halus (pembanding)"),
+]
+BERKAS_WAJIB = [
+    OUT_FIG / "eigen_lingkar.png",
+    OUT_FIG / "respon_celah.png",
+    OUT_FIG / "respon_celah_open.png",
+    OUT_FIG / "respon_arus.png",
+    OUT_FIG / "respon_states.png",
+    OUT_TAB / "metrik.csv",
+    OUT_TAB / "states.csv",
+    OUT_TAB / "eigen.csv",
+]
+
+
+def hitung_metrik(hasil, p):
+    """Hitung metrik tiap desain. Gagal kalau ada nilai tak hingga,
+    kecuali u_maks_V untuk 4x4 (NaN karena inputnya arus)."""
+    hasil_m = {}
+    for key, nama in NAMA_DESAIN:
+        m = metrik(hasil[f"gap_{key}"], hasil[f"i_{key}"], hasil[f"u_{key}"], hasil["t"], p)
+        for k, v in m.items():
+            if key == "lqr4" and k == "u_maks_V":
+                continue
+            if not np.isfinite(v):
+                raise ValueError(f"Metrik {k} untuk {nama} tidak hingga: {v}")
+        hasil_m[key] = (nama, m)
+    return hasil_m
+
+
+def selisih_k4(p):
+    """Selisih maksimum (%) K LQR 4x4 hitung vs K paper."""
+    A, B = build_AB(p)
+    K_hitung = lqr_4x4(A, B).ravel()
+    return float(np.max(np.abs((K_hitung - K_LQR_PAPER) / K_LQR_PAPER)) * 100)
+
+
+def cek_keluaran():
+    hilang = [str(b.relative_to(ROOT)) for b in BERKAS_WAJIB if not b.exists()]
+    if hilang:
+        raise FileNotFoundError(f"Berkas keluaran tidak terbentuk: {hilang}")
+
+
+def tulis_ringkasan(p, sifat, err, selisih_k, hasil_m):
     OUT_TAB.mkdir(parents=True, exist_ok=True)
     with open(OUT_TAB / "ringkasan.csv", "w", newline="") as f:
         w = csv.writer(f)
         w.writerow(["item", "nilai"])
         w.writerow(["waktu_run", waktu_sekarang()])
         w.writerow(["selisih_eigen_maks_vs_paper", f"{err:.4f}"])
-        w.writerow(["catatan_selisih",
-                    "Selisih ~0.36 berasal dari angka paper yang tidak konsisten "
-                    "dengan persamaan (14); dilaporkan apa adanya"])
+        w.writerow(["selisih_K4x4_maks_persen", f"{selisih_k:.2f}"])
         for k, v in sifat.items():
             w.writerow([k, v])
+        for key, (nama, m) in hasil_m.items():
+            for k, v in m.items():
+                w.writerow([f"{key}_{k}", "nan" if not np.isfinite(v) else round(float(v), 4)])
         for k in ["C", "i0", "omega1", "eta1", "a", "mg", "mb"]:
             w.writerow([f"param_{k}", p[k]])
 
@@ -68,10 +118,9 @@ def tulis_ringkasan(p, sifat, err):
 def jalankan():
     print(f"=== Run {waktu_sekarang()} ===")
 
-    print("\n[1] Kalibrasi parameter")
-    kalibrasi.calibrate()
-
+    print("\n[1] Parameter dari config/params.json (hasil kalibrasi beku)")
     p = load_params()
+    print(f"  omega1 = {p['omega1']:.6g}, eta1 = {p['eta1']:.6g}")
 
     print("\n[2] Desain kendali")
     control.main()
@@ -84,12 +133,19 @@ def jalankan():
     print("\n[4] Simulasi dan grafik")
     plots.main()
 
+    print("\n[5] Metrik dan ringkasan")
+    hasil = simulasi_run()
+    hasil_m = hitung_metrik(hasil, p)
     err = selisih_eigen(p)
-    print(f"\nSelisih eigen maks vs paper: {err:.4f}")
-    print("Selisih ini dilaporkan apa adanya di slide dan laporan.")
+    selisih_k = selisih_k4(p)
+    print(f"Selisih eigen maks vs paper: {err:.4f}")
+    print(f"Selisih K 4x4 maks vs paper: {selisih_k:.2f} %")
+    tulis_ringkasan(p, sifat, err, selisih_k, hasil_m)
 
-    tulis_ringkasan(p, sifat, err)
-    print("\nRingkasan ditulis ke output/tables/ringkasan.csv")
+    print("\n[6] Pemeriksaan keluaran")
+    cek_keluaran()
+    print("Semua berkas keluaran ada.")
+    print("Ringkasan ditulis ke output/tables/ringkasan.csv")
 
 
 def main():

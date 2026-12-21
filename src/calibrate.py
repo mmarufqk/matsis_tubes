@@ -113,7 +113,9 @@ def calibrate():
     for k in ["C", "i0", "omega1", "eta1", "a", "mg"]:
         print(f"  {k:8s} = {p[k]:.6g}")
     print(f"  mb       = {p['mb']} (dari Tabel I, tidak dicari)")
-    print(f"  eta1*omega1 = {p['eta1'] * p['omega1']:.4f}  (paper: 1.05)")
+    print(f"  eta1*omega1 = {p['eta1'] * p['omega1']:.4f}")
+    pasangan = a[np.argmax(a.imag)]
+    print(f"  Re pole kompleks hasil = {pasangan.real:.4f}  (paper: -1.05)")
 
     print("\nNilai eigen: hasil vs paper")
     for x, y in zip(a, b):

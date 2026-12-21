@@ -5,7 +5,9 @@ Output:
 - output/figures/eigen_lingkar.png : eigen open-loop dan closed-loop (slide 12)
 - output/figures/respon_celah.png  : z(t) 5x5 vs 4x4, referensi 10 mm (slide 13)
 - output/figures/respon_arus.png   : i(t) 5x5 vs 4x4 (slide 13)
-- output/tables/metrik.csv         : waktu settle, overshoot, arus maks (slide 13)
+- output/tables/metrik.csv         : waktu settle, undershoot, arus maks, tegangan maks (slide 13)
+- output/figures/respon_states.png : respon tiap variabel keadaan
+- output/tables/states.csv         : data x1..x5 tiap desain
 
 Jalankan dari root project (venv aktif):
     python -m src.plots
@@ -81,11 +83,13 @@ def plot_respon_celah(hasil, p):
     gap5 = z0_mm + hasil["gap_pp5"] * 1000
     gap_lqr5 = z0_mm + hasil["gap_lqr5"] * 1000
     gap4 = z0_mm + hasil["gap_lqr4"] * 1000
+    gap_halus = z0_mm + hasil["gap_pp5_halus"] * 1000
 
     fig, ax = plt.subplots(figsize=(7, 4.5))
     ax.plot(t, gap5, color="blue", label="Pole placement 5x5 (kelompok)")
     ax.plot(t, gap_lqr5, color="orange", label="K LQR 5x5 (kelompok)")
     ax.plot(t, gap4, color="green", ls="--", label="K LQR paper, model 4x4")
+    ax.plot(t, gap_halus, color="gray", ls="-.", label="Pole placement halus (pembanding)")
     ax.axhline(z0_mm, color="red", ls=":", lw=1.2, label="Referensi 10 mm")
     ax.set_xlabel("Waktu t [s]")
     ax.set_ylabel("Celah z(t) [mm]")
@@ -125,12 +129,14 @@ def plot_respon_arus(hasil, p):
     i5 = i0 + hasil["i_pp5"]
     i_lqr5 = i0 + hasil["i_lqr5"]
     i4 = i0 + hasil["i_lqr4"]
+    i_halus = i0 + hasil["i_pp5_halus"]
 
     fig, ax = plt.subplots(figsize=(7, 4.5))
     ax.plot(t, i5, color="blue", label="Pole placement 5x5 (kelompok)")
     ax.plot(t, i_lqr5, color="orange", label="K LQR 5x5 (kelompok)")
     ax.plot(t, i4, color="green", ls="--",
             label="K LQR paper, model 4x4 (arus perintah)")
+    ax.plot(t, i_halus, color="gray", ls="-.", label="Pole placement halus (pembanding)")
     ax.axhline(i0, color="red", ls=":", lw=1.2, label=f"Titik setimbang i0 = {i0:.2f} A")
     ax.set_xlim(0, 4)  # 0-10 s terlalu lebar, transien terjadi di 0-2 s
     ax.set_xlabel("Waktu t [s]")
@@ -145,17 +151,18 @@ def plot_respon_arus(hasil, p):
 
 def tulis_metrik(hasil, p):
     t = hasil["t"]
-    m5 = metrik(hasil["gap_pp5"], hasil["i_pp5"], hasil["u_pp5"], t, p)
-    mlq = metrik(hasil["gap_lqr5"], hasil["i_lqr5"], hasil["u_lqr5"], t, p)
-    m4 = metrik(hasil["gap_lqr4"], hasil["i_lqr4"], hasil["u_lqr4"], t, p)
-
+    daftar = [
+        ("pole placement 5x5", "pp5"),
+        ("K LQR 5x5", "lqr5"),
+        ("K LQR paper 4x4 (arus perintah)", "lqr4"),
+        ("pole placement halus (pembanding)", "pp5_halus"),
+    ]
     with open(OUT_TAB / "metrik.csv", "w", newline="") as f:
         w = csv.writer(f)
         w.writerow(["model", "t_10mm_s", "t_settle_2persen_s", "undershoot_persen",
                     "celah_maks_mm", "i_maks_A", "u_maks_V"])
-        for nama, m in [("pole placement 5x5", m5),
-                        ("K LQR 5x5", mlq),
-                        ("K LQR paper 4x4 (arus perintah)", m4)]:
+        for nama, key in daftar:
+            m = metrik(hasil[f"gap_{key}"], hasil[f"i_{key}"], hasil[f"u_{key}"], t, p)
             w.writerow([nama,
                         round(m["t_10mm_s"], 3),
                         round(m["t_settle_2persen_s"], 3),
