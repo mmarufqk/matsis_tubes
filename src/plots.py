@@ -152,17 +152,63 @@ def tulis_metrik(hasil, p):
     with open(OUT_TAB / "metrik.csv", "w", newline="") as f:
         w = csv.writer(f)
         w.writerow(["model", "t_10mm_s", "t_settle_2persen_s", "undershoot_persen",
-                    "celah_maks_mm", "i_maks_dev_A", "u_maks_dev_V"])
+                    "celah_maks_mm", "i_maks_A", "u_maks_V"])
         for nama, m in [("pole placement 5x5", m5),
                         ("K LQR 5x5", mlq),
                         ("K LQR paper 4x4 (arus perintah)", m4)]:
             w.writerow([nama,
                         round(m["t_10mm_s"], 3),
                         round(m["t_settle_2persen_s"], 3),
-                        round(m["overshoot_%"], 2),
+                        round(m["undershoot_%"], 2),
                         round(m["celah_maks_mm"], 3),
-                        round(m["i_maks_dev_A"], 3),
-                        round(m["u_maks_dev_V"], 3)])
+                        round(m["i_maks_A"], 3),
+                        round(m["u_maks_V"], 3)])
+
+LABEL_STATE = [
+    ("x1 = z_g [mm]", 1000.0),
+    ("x2 = z_g' [mm/s]", 1000.0),
+    ("x3 = z_e [mm]", 1000.0),
+    ("x4 = z_e' [mm/s]", 1000.0),
+    ("x5 = i [A] (deviasi)", 1.0),
+]
+MODEL_STATE = [
+    ("x_pp5", "Pole placement 5x5", "blue", "-"),
+    ("x_lqr5", "K LQR 5x5", "orange", "-"),
+    ("x_lqr4", "K LQR paper 4x4 (x5 = arus perintah)", "green", "--"),
+]
+
+
+def plot_states(hasil):
+    t = hasil["t"]
+    fig, axes = plt.subplots(5, 1, figsize=(7, 13), sharex=True)
+    for k, ax in enumerate(axes):
+        label_k, skala = LABEL_STATE[k]
+        for key, nama, warna, gaya in MODEL_STATE:
+            ax.plot(t, hasil[key][:, k] * skala, color=warna, ls=gaya, label=nama)
+        ax.set_ylabel(label_k)
+        ax.grid(alpha=0.3)
+    axes[0].legend(fontsize=8, loc="upper right")
+    axes[-1].set_xlabel("Waktu t [s]")
+    fig.suptitle("Respon variabel keadaan (deviasi dari titik setimbang)", fontsize=10)
+    fig.tight_layout()
+    fig.savefig(OUT_FIG / "respon_states.png", dpi=200)
+    plt.close(fig)
+
+
+def tulis_states(hasil):
+    t = hasil["t"]
+    with open(OUT_TAB / "states.csv", "w", newline="") as f:
+        w = csv.writer(f)
+        w.writerow(["t_s", "model", "x1_zg_mm", "x2_zg_dot_mm_s",
+                    "x3_ze_mm", "x4_ze_dot_mm_s", "x5_i_A"])
+        for key, nama, _, _ in MODEL_STATE:
+            X = hasil[key]
+            for k in range(len(t)):
+                w.writerow([round(t[k], 6), nama,
+                            round(X[k, 0] * 1000, 6), round(X[k, 1] * 1000, 6),
+                            round(X[k, 2] * 1000, 6), round(X[k, 3] * 1000, 6),
+                            round(X[k, 4], 6)])
+
 
 def tulis_eigen(p):
     A, B = build_AB(p)
@@ -199,6 +245,8 @@ def main():
     plot_respon_celah_open(hasil, p)
     plot_respon_arus(hasil, p)
     tulis_metrik(hasil, p)
+    plot_states(hasil)
+    tulis_states(hasil)
     tulis_eigen(p)
 
     print("\nGrafik disimpan di output/figures, tabel di output/tables.")

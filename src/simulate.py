@@ -43,12 +43,13 @@ def model_4x4(A):
 def metrik(gap, i, u, t, p):
     """
     Metrik untuk tabel slide 13. gap, i, u = deviasi dari titik setimbang.
+    Arus dan tegangan dilaporkan sebagai nilai absolut:
+    - i_maks_A : max |i0 + Δi|
+    - u_maks_V : max |u0 + Δu|, u0 = R i0 (NaN untuk model 4x4)
     - t_10mm_s         : waktu pertama celah <= 10 mm
     - t_settle_2persen : waktu terakhir celah keluar dari band +-2% simpangan awal
-    - overshoot_%      : undershoot di bawah 10 mm, relatif terhadap simpangan awal
+    - undershoot_%     : undershoot di bawah 10 mm, relatif terhadap simpangan awal
     - celah_maks_mm    : puncak celah absolut
-    - i_maks_dev_A     : arus maks, deviasi dari i0
-    - u_maks_dev_V     : tegangan maks, deviasi dari u0 (NaN untuk model 4x4)
     """
     base = GAP0_DEV
     tol = 0.02 * base
@@ -57,14 +58,16 @@ def metrik(gap, i, u, t, p):
     turun = np.where(gap <= 0)[0]
     t_10mm = t[turun[0]] if len(turun) else np.nan
     undershoot = max(0.0, -gap.min()) / base * 100
-    u_maks = np.max(np.abs(u)) if u is not None else np.nan
+    i_maks = np.max(np.abs(p["i0"] + i))
+    u0 = p["R"] * p["i0"]
+    u_maks = np.max(np.abs(u0 + u)) if u is not None else np.nan
     return {
         "t_10mm_s": t_10mm,
         "t_settle_2persen_s": t_settle,
-        "overshoot_%": undershoot,
+        "undershoot_%": undershoot,
         "celah_maks_mm": (p["z0"] + gap.max()) * 1000,
-        "i_maks_dev_A": np.max(np.abs(i)),
-        "u_maks_dev_V": u_maks,
+        "i_maks_A": i_maks,
+        "u_maks_V": u_maks,
     }
 
 
@@ -90,6 +93,7 @@ def run():
         hasil[f"i_{nama}"] = X[:, 4]
         hasil[f"u_{nama}"] = -(X @ K.T).ravel()
         hasil[f"K_{nama}"] = K.ravel()
+        hasil[f"x_{nama}"] = X
 
     # K LQR paper 4x4 (input = arus)
     A4, B4 = model_4x4(A)
@@ -100,14 +104,15 @@ def run():
     hasil["i_lqr4"] = -(X4 @ K4.T).ravel()
     hasil["u_lqr4"] = None
     hasil["K_lqr4"] = K4.ravel()
+    hasil["x_lqr4"] = np.column_stack([X4, hasil["i_lqr4"]])
 
-    print(f"{'Model':16s} {'t_10mm':>8s} {'t_settle':>9s} {'overshoot%':>11s} "
+    print(f"{'Model':16s} {'t_10mm':>8s} {'t_settle':>9s} {'undershoot%':>11s} "
           f"{'celah_maks':>11s} {'i_maks':>8s} {'u_maks':>8s}")
     for nama, label in [("pp5", "PP 5x5"), ("lqr5", "LQR 5x5"), ("lqr4", "LQR paper 4x4")]:
         m = metrik(hasil[f"gap_{nama}"], hasil[f"i_{nama}"], hasil[f"u_{nama}"], t, p)
         print(f"{label:16s} {m['t_10mm_s']:8.3f} {m['t_settle_2persen_s']:9.3f} "
-              f"{m['overshoot_%']:11.2f} {m['celah_maks_mm']:11.3f} "
-              f"{m['i_maks_dev_A']:8.3f} {m['u_maks_dev_V']:8.3f}")
+              f"{m['undershoot_%']:11.2f} {m['celah_maks_mm']:11.3f} "
+              f"{m['i_maks_A']:8.3f} {m['u_maks_V']:8.3f}")
     return hasil
 
 
