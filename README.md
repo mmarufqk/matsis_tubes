@@ -4,7 +4,7 @@ Tugas besar mata kuliah Matematika Sistem.
 
 ## Requirements
 
-- Python **3.10** (dikembangkan dan diuji dengan Python 3.10.12)
+- Python **3.12** (dikembangkan dan diuji dengan Python 3.12)
 - Dependency: numpy, scipy, matplotlib (lihat `requirements.txt`)
 
 ## Setup
