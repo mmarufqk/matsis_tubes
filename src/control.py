@@ -3,7 +3,7 @@ Desain kendali state feedback untuk sistem 5x5.
 
 - Kutub target dipilih manual (POLES_PP), bukan dari LQR.
 - K pole placement dihitung dari kutub target itu.
-- K_LQR paper (4x4) hanya referensi, dipakai di simulate.py.
+- K_LQR jurnal acuan (4x4) hanya referensi, dipakai di simulate.py.
 
 Jalankan dari root project (venv aktif):
     python -m src.control
@@ -14,8 +14,8 @@ from scipy.signal import place_poles
 
 from src.model import build_AB, build_C, load_params
 
-# K_LQR paper untuk sistem 4x4, urutan x1..x4 = [z_g, z_g', z_e, z_e'].
-K_LQR_PAPER = np.array([2000.0, 30.0, -4100.0, -67.0])
+# K_LQR jurnal acuan untuk sistem 4x4, urutan x1..x4 = [z_g, z_g', z_e, z_e'].
+K_LQR_JURNAL = np.array([2000.0, 30.0, -4100.0, -67.0])
 
 R_LQR = 1000.0
 
@@ -33,7 +33,7 @@ def lqr_4x4(A, B, R=R_LQR):
     """
     K LQR untuk model 4x4 (current loop ideal): arus x5 jadi input.
     A4 = A[:4, :4], B4 = A[:4, 4], Q = I (4x4), R = 1000.
-    Konvensi sama dengan paper (Q = I, R = 1000).
+    Konvensi sama dengan jurnal acuan (Q = I, R = 1000).
     """
     A4 = A[:4, :4]
     B4 = A[:4, 4:5]
@@ -75,7 +75,7 @@ def ackermann(A, B, poles=POLES_PP):
 
 def prekompensasi(A, B, C, K):
     """
-    Prapengompensasi referensi, persamaan (23) paper:
+    Prapengompensasi referensi, persamaan (23) jurnal acuan:
         [A  B] [N]   [0]
         [C  0] [M] = [1]
     Hasilnya N (n x 1), M (1 x 1), dan Kbar = M + K N
@@ -112,12 +112,12 @@ def main():
     K_lq4 = lqr_4x4(A, B)
     print("K LQR 5x5:", np.round(K_lq, 4))
     print("K LQR 4x4 (hitung):", np.round(K_lq4.ravel(), 4))
-    print("K_LQR paper (4x4):", K_LQR_PAPER)
-    selisih4 = (K_lq4.ravel() - K_LQR_PAPER) / K_LQR_PAPER * 100
-    print("Selisih % hitung vs paper:", np.round(selisih4, 2))
+    print("K_LQR jurnal acuan (4x4):", K_LQR_JURNAL)
+    selisih4 = (K_lq4.ravel() - K_LQR_JURNAL) / K_LQR_JURNAL * 100
+    print("Selisih % hitung vs jurnal acuan:", np.round(selisih4, 2))
     A4, B4 = A[:4, :4], A[:4, 4:5]
-    eig_paper4 = urut_eigen(A4 - B4 @ K_LQR_PAPER.reshape(1, 4))
-    print("Eigen A4 - B4 K_paper:", np.round(eig_paper4, 4))
+    eig_jurnal4 = urut_eigen(A4 - B4 @ K_LQR_JURNAL.reshape(1, 4))
+    print("Eigen A4 - B4 K_jurnal:", np.round(eig_jurnal4, 4))
 
     for nama, poles in [("asli (dipakai)", POLES_PP), ("halus (pembanding)", POLES_PP_HALUS)]:
         K = pole_placement(A, B, poles)

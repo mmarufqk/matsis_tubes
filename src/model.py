@@ -1,6 +1,6 @@
 """
 Membentuk matriks ruang keadaan linear 5x5 (A, B, C) dari persamaan (13)-(14)
-paper Liang et al. (2025).
+jurnal acuan Liang et al. (2025).
 
 State: x1 = z_g, x2 = z_g', x3 = z_e, x4 = z_e', x5 = i (arus, deviasi)
 """
@@ -17,7 +17,7 @@ def load_params(path=PARAMS_PATH):
     """Baca params.json, kembalikan dict {nama: nilai}."""
     with open(path) as f:
         raw = json.load(f)
-    return {k: v["nilai"] for k, v in raw.items() if k != "eigen_paper"}
+    return {k: v["nilai"] for k, v in raw.items() if k != "eigen_jurnal"}
 
 
 def check_ready(p):
@@ -41,7 +41,7 @@ def gaya_linear(p):
 
 
 def build_AB(p):
-    """Kembalikan A (5x5) dan B (5x1) sesuai persamaan (14) paper."""
+    """Kembalikan A (5x5) dan B (5x1) sesuai persamaan (14) jurnal acuan."""
     check_ready(p)
     Fi, Fz = gaya_linear(p)
     phi = phi_a(p["a"], p["mg"], p["lg"])

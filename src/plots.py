@@ -26,7 +26,7 @@ plt.rcParams.update({
 })
 import numpy as np
 
-from src.control import K_LQR_PAPER, POLES_PP, lqr_5x5, pole_placement
+from src.control import K_LQR_JURNAL, POLES_PP, lqr_5x5, pole_placement
 from src.model import build_AB, build_C, load_params
 from src.simulate import GAP0_DEV, metrik, model_4x4, respon, run
 
@@ -40,7 +40,7 @@ def _seri_eigen(p):
     A4, B4 = model_4x4(A)
     K5 = pole_placement(A, B, POLES_PP)
     K_lq5 = lqr_5x5(A, B)
-    K4 = K_LQR_PAPER.reshape(1, 4)
+    K4 = K_LQR_JURNAL.reshape(1, 4)
     return [
         (np.linalg.eigvals(A), dict(marker="x", s=80, c="red"),
          "Open-loop 5x5"),
@@ -52,7 +52,7 @@ def _seri_eigen(p):
          "Closed-loop 5x5 (K LQR)"),
         (np.linalg.eigvals(A4 - B4 @ K4),
          dict(marker="s", s=50, facecolors="none", edgecolors="green"),
-         "Closed-loop 4x4 (K LQR paper)"),
+         "Closed-loop 4x4 (K LQR jurnal acuan)"),
     ]
 
 
@@ -101,7 +101,7 @@ def plot_respon_celah(hasil, p):
     fig, ax = plt.subplots(figsize=(7, 4.5))
     ax.plot(t, gap5, color="blue", label="Pole placement 5x5 (kelompok)")
     ax.plot(t, gap_lqr5, color="orange", label="K LQR 5x5 (kelompok)")
-    ax.plot(t, gap4, color="green", ls="--", label="K LQR paper, model 4x4")
+    ax.plot(t, gap4, color="green", ls="--", label="K LQR jurnal acuan, model 4x4")
     ax.plot(t, gap_halus, color="gray", ls="-.", label="Pole placement halus (pembanding)")
     ax.axhline(z0_mm, color="red", ls=":", lw=1.2, label="Referensi 10 mm")
     ax.set_xlabel("Waktu t [s]")
@@ -148,7 +148,7 @@ def plot_respon_arus(hasil, p):
     ax.plot(t, i5, color="blue", label="Pole placement 5x5 (kelompok)")
     ax.plot(t, i_lqr5, color="orange", label="K LQR 5x5 (kelompok)")
     ax.plot(t, i4, color="green", ls="--",
-            label="K LQR paper, model 4x4 (arus perintah)")
+            label="K LQR jurnal acuan, model 4x4 (arus perintah)")
     ax.plot(t, i_halus, color="gray", ls="-.", label="Pole placement halus (pembanding)")
     ax.axhline(i0, color="red", ls=":", lw=1.2, label=f"Titik setimbang i0 = {i0:.2f} A")
     ax.set_xlim(0, 4)  # 0-10 s terlalu lebar, transien terjadi di 0-2 s
@@ -167,7 +167,7 @@ def tulis_metrik(hasil, p):
     daftar = [
         ("pole placement 5x5", "pp5"),
         ("K LQR 5x5", "lqr5"),
-        ("K LQR paper 4x4 (arus perintah)", "lqr4"),
+        ("K LQR jurnal acuan 4x4 (arus perintah)", "lqr4"),
         ("pole placement halus (pembanding)", "pp5_halus"),
     ]
     with open(OUT_TAB / "metrik.csv", "w", newline="") as f:
@@ -194,7 +194,7 @@ LABEL_STATE = [
 MODEL_STATE = [
     ("x_pp5", "Pole placement 5x5", "blue", "-"),
     ("x_lqr5", "K LQR 5x5", "orange", "-"),
-    ("x_lqr4", "K LQR paper 4x4 (x5 = arus perintah)", "green", "--"),
+    ("x_lqr4", "K LQR jurnal acuan 4x4 (x5 = arus perintah)", "green", "--"),
 ]
 
 
@@ -235,7 +235,7 @@ def tulis_eigen(p):
     A4, B4 = model_4x4(A)
     K5 = pole_placement(A, B, POLES_PP)
     K_lq5 = lqr_5x5(A, B)
-    K4 = K_LQR_PAPER.reshape(1, 4)
+    K4 = K_LQR_JURNAL.reshape(1, 4)
 
     def urut(lam):
         return lam[np.argsort(lam.real)]
@@ -244,7 +244,7 @@ def tulis_eigen(p):
         ("open-loop 5x5", urut(np.linalg.eigvals(A))),
         ("closed-loop 5x5 (pole placement)", urut(np.linalg.eigvals(A - B @ K5))),
         ("closed-loop 5x5 (K LQR)", urut(np.linalg.eigvals(A - B @ K_lq5))),
-        ("closed-loop 4x4 (K LQR paper)", urut(np.linalg.eigvals(A4 - B4 @ K4))),
+        ("closed-loop 4x4 (K LQR jurnal acuan)", urut(np.linalg.eigvals(A4 - B4 @ K4))),
     ]
     with open(OUT_TAB / "eigen.csv", "w", newline="") as f:
         w = csv.writer(f)

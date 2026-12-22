@@ -1,15 +1,15 @@
-=== Run 2026-12-21 20:12:14 ===
+=== Run 2026-12-22 17:01:55 ===
 
 [1] Parameter dari config/params.json (hasil kalibrasi beku)
   omega1 = 72.7201, eta1 = 0.0174195
 
 [2] Desain kendali
-K LQR 5x5: [[ 3.44319499e+04  5.39928000e+02 -8.10576353e+04 -1.32365210e+03
+K LQR 5x5: [[ 3.44319499e+04  5.39928000e+02 -8.10576352e+04 -1.32365210e+03
    3.23134000e+01]]
 K LQR 4x4 (hitung): [ 1797.391     28.1847 -4231.2768   -69.0959]
-K_LQR paper (4x4): [ 2000.    30. -4100.   -67.]
-Selisih % hitung vs paper: [-10.13  -6.05   3.2    3.13]
-Eigen A4 - B4 K_paper: [-60.5525-10.6694j -60.5525+10.6694j  -2.8515-50.7364j  -2.8515+50.7364j]
+K_LQR jurnal acuan (4x4): [ 2000.    30. -4100.   -67.]
+Selisih % hitung vs jurnal acuan: [-10.13  -6.05   3.2    3.13]
+Eigen A4 - B4 K_jurnal: [-60.5525-10.6694j -60.5525+10.6694j  -2.8515-50.7364j  -2.8515+50.7364j]
 
 Kandidat asli (dipakai)
   Kutub target : [-45.     +0.j -30.     +0.j -11.3708 +0.j  -5.    -50.j  -5.    +50.j]
@@ -17,7 +17,7 @@ Kandidat asli (dipakai)
    2.17574000e+01]]
   K Ackermann  : [[ 2.03283321e+04  4.28900500e+02 -5.44564675e+04 -8.63703300e+02
    2.17574000e+01]]
-  Selisih relatif K vs Ackermann: 3.15e-14
+  Selisih relatif K vs Ackermann: 5.41e-15
   Eigen A - BK : [-45.     +0.j -30.     +0.j -11.3708 +0.j  -5.    -50.j  -5.    +50.j]
   Semua di kiri sumbu imajiner: True
   N            : [-0.00000000e+00  0.00000000e+00  1.00000000e+00  0.00000000e+00
@@ -33,7 +33,7 @@ Kandidat halus (pembanding)
    1.54254000e+01]]
   K Ackermann  : [[-2.33551420e+03  1.44544100e+02 -3.91088801e+04 -5.86436800e+02
    1.54254000e+01]]
-  Selisih relatif K vs Ackermann: 1.19e-14
+  Selisih relatif K vs Ackermann: 1.31e-13
   Eigen A - BK : [-30.     +0.j -15.     +0.j -11.3708 +0.j  -8.    -20.j  -8.    +20.j]
   Semua di kiri sumbu imajiner: True
   N            : [-0.00000000e+00  0.00000000e+00  1.00000000e+00  0.00000000e+00
@@ -54,7 +54,7 @@ Kandidat halus (pembanding)
 Model              t_10mm  t_settle undershoot%  celah_maks   i_maks   u_maks
 PP 5x5              0.454     0.670        2.40      14.328   31.126  172.382
 LQR 5x5             0.198     3.260       24.61      13.136   27.991  225.584
-LQR paper 4x4       0.118     1.018       24.40      12.000   29.356      nan
+LQR jurnal acuan 4x4    0.118     1.018       24.40      12.000   29.356      nan
 PP halus (pemb.)    0.722     0.934        0.52      51.380  115.934  474.841
 
 Grafik disimpan di output/figures, tabel di output/tables.
@@ -63,10 +63,10 @@ Grafik disimpan di output/figures, tabel di output/tables.
 Model              t_10mm  t_settle undershoot%  celah_maks   i_maks   u_maks
 PP 5x5              0.454     0.670        2.40      14.328   31.126  172.382
 LQR 5x5             0.198     3.260       24.61      13.136   27.991  225.584
-LQR paper 4x4       0.118     1.018       24.40      12.000   29.356      nan
+LQR jurnal acuan 4x4    0.118     1.018       24.40      12.000   29.356      nan
 PP halus (pemb.)    0.722     0.934        0.52      51.380  115.934  474.841
-Selisih eigen maks vs paper: 0.3621
-Selisih K 4x4 maks vs paper: 10.13 %
+Selisih eigen maks vs jurnal acuan: 0.3621
+Selisih K 4x4 maks vs jurnal acuan: 10.13 %
 
 [6] Pemeriksaan keluaran
 Semua berkas keluaran ada.

@@ -18,7 +18,7 @@ from src import calibrate as kalibrasi
 from src import control
 from src import plots
 from src.analysis import rank_Mc, rank_Mo, routh_stabil
-from src.control import K_LQR_PAPER, lqr_4x4
+from src.control import K_LQR_JURNAL, lqr_4x4
 from src.model import build_AB, build_C, load_params
 from src.simulate import metrik, run as simulasi_run
 from src.report import Tee, waktu_sekarang
@@ -45,7 +45,7 @@ def cek_sifat(p):
 
 
 def selisih_eigen(p):
-    """Selisih eigen maks antara open-loop 5x5 dan nilai eigen paper."""
+    """Selisih eigen maks antara open-loop 5x5 dan nilai eigen jurnal acuan."""
     A, _ = build_AB(p)
     a, b = kalibrasi.cocokkan(np.linalg.eigvals(A), kalibrasi.target_eigen())
     return float(np.max(np.abs(a - b)))
@@ -55,7 +55,7 @@ OUT_FIG = ROOT / "output" / "figures"
 NAMA_DESAIN = [
     ("pp5", "pole placement 5x5"),
     ("lqr5", "K LQR 5x5"),
-    ("lqr4", "K LQR paper 4x4"),
+    ("lqr4", "K LQR jurnal acuan 4x4"),
     ("pp5_halus", "pole placement halus (pembanding)"),
 ]
 BERKAS_WAJIB = [
@@ -86,10 +86,10 @@ def hitung_metrik(hasil, p):
 
 
 def selisih_k4(p):
-    """Selisih maksimum (%) K LQR 4x4 hitung vs K paper."""
+    """Selisih maksimum (%) K LQR 4x4 hitung vs K jurnal acuan."""
     A, B = build_AB(p)
     K_hitung = lqr_4x4(A, B).ravel()
-    return float(np.max(np.abs((K_hitung - K_LQR_PAPER) / K_LQR_PAPER)) * 100)
+    return float(np.max(np.abs((K_hitung - K_LQR_JURNAL) / K_LQR_JURNAL)) * 100)
 
 
 def cek_keluaran():
@@ -104,7 +104,7 @@ def tulis_ringkasan(p, sifat, err, selisih_k, hasil_m):
         w = csv.writer(f)
         w.writerow(["item", "nilai"])
         w.writerow(["waktu_run", waktu_sekarang()])
-        w.writerow(["selisih_eigen_maks_vs_paper", f"{err:.4f}"])
+        w.writerow(["selisih_eigen_maks_vs_jurnal", f"{err:.4f}"])
         w.writerow(["selisih_K4x4_maks_persen", f"{selisih_k:.2f}"])
         for k, v in sifat.items():
             w.writerow([k, v])
@@ -138,8 +138,8 @@ def jalankan():
     hasil_m = hitung_metrik(hasil, p)
     err = selisih_eigen(p)
     selisih_k = selisih_k4(p)
-    print(f"Selisih eigen maks vs paper: {err:.4f}")
-    print(f"Selisih K 4x4 maks vs paper: {selisih_k:.2f} %")
+    print(f"Selisih eigen maks vs jurnal acuan: {err:.4f}")
+    print(f"Selisih K 4x4 maks vs jurnal acuan: {selisih_k:.2f} %")
     tulis_ringkasan(p, sifat, err, selisih_k, hasil_m)
 
     print("\n[6] Pemeriksaan keluaran")

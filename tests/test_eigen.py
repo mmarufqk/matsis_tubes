@@ -19,7 +19,7 @@ from src.control import POLES_PP, ackermann, lqr_5x5, pole_placement, prekompens
 from src.model import build_AB, build_C, cek_ekuilibrium, load_params
 from src.simulate import metrik
 
-TOL_EIGEN_PAPER = 0.5  # selisih maks yang diterima (terukur 0.3621)
+TOL_EIGEN_JURNAL = 0.5  # selisih maks yang diterima (terukur 0.3621)
 DET_MC_REF = 8.0718524562e10  # nilai terverifikasi sebelumnya (lihat laporan)
 DET_MO_REF = -1.47658e11
 
@@ -43,11 +43,11 @@ def test_bentuk_matriks():
     assert np.all(np.isfinite(A)) and np.all(np.isfinite(B))
 
 
-def test_eigen_open_loop_dekat_paper():
+def test_eigen_open_loop_dekat_jurnal():
     A, _ = _ab()
     a, b = kalibrasi.cocokkan(np.linalg.eigvals(A), kalibrasi.target_eigen())
     err = np.max(np.abs(a - b))
-    assert err < TOL_EIGEN_PAPER, f"selisih eigen {err:.4f} melebihi {TOL_EIGEN_PAPER}"
+    assert err < TOL_EIGEN_JURNAL, f"selisih eigen {err:.4f} melebihi {TOL_EIGEN_JURNAL}"
 
 
 def test_kesetimbangan():

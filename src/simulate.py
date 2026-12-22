@@ -2,7 +2,7 @@
 Simulasi respons lingkar tertutup (deviasi dari titik setimbang), tiga desain:
 - Pole placement 5x5 (input = tegangan u)
 - K LQR 5x5 (input = tegangan u)
-- K LQR paper 4x4 (current loop ideal, input = arus i)
+- K LQR jurnal acuan 4x4 (current loop ideal, input = arus i)
 
 Jalankan dari root project (venv aktif):
     python -m src.simulate
@@ -10,7 +10,7 @@ Jalankan dari root project (venv aktif):
 import numpy as np
 from scipy.linalg import expm
 
-from src.control import K_LQR_PAPER, POLES_PP, POLES_PP_HALUS, lqr_5x5, pole_placement
+from src.control import K_LQR_JURNAL, POLES_PP, POLES_PP_HALUS, lqr_5x5, pole_placement
 from src.model import build_AB, build_C, load_params
 
 T_END = 10.0
@@ -100,9 +100,9 @@ def run():
         hasil[f"K_{nama}"] = K.ravel()
         hasil[f"x_{nama}"] = X
 
-    # K LQR paper 4x4 (input = arus)
+    # K LQR jurnal acuan 4x4 (input = arus)
     A4, B4 = model_4x4(A)
-    K4 = K_LQR_PAPER.reshape(1, 4)
+    K4 = K_LQR_JURNAL.reshape(1, 4)
     X4 = respon(A4 - B4 @ K4, x0[:4], t)
     C4 = np.array([-1.0, 0.0, 1.0, 0.0])
     hasil["gap_lqr4"] = X4 @ C4
@@ -113,7 +113,7 @@ def run():
 
     print(f"{'Model':16s} {'t_10mm':>8s} {'t_settle':>9s} {'undershoot%':>11s} "
           f"{'celah_maks':>11s} {'i_maks':>8s} {'u_maks':>8s}")
-    for nama, label in [("pp5", "PP 5x5"), ("lqr5", "LQR 5x5"), ("lqr4", "LQR paper 4x4"), ("pp5_halus", "PP halus (pemb.)")]:
+    for nama, label in [("pp5", "PP 5x5"), ("lqr5", "LQR 5x5"), ("lqr4", "LQR jurnal acuan 4x4"), ("pp5_halus", "PP halus (pemb.)")]:
         m = metrik(hasil[f"gap_{nama}"], hasil[f"i_{nama}"], hasil[f"u_{nama}"], t, p)
         print(f"{label:16s} {m['t_10mm_s']:8.3f} {m['t_settle_2persen_s']:9.3f} "
               f"{m['undershoot_%']:11.2f} {m['celah_maks_mm']:11.3f} "

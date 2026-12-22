@@ -1,6 +1,6 @@
 item,nilai
-waktu_run,2026-12-21 20:12:17
-selisih_eigen_maks_vs_paper,0.3621
+waktu_run,2026-12-22 17:01:57
+selisih_eigen_maks_vs_jurnal,0.3621
 selisih_K4x4_maks_persen,10.13
 open_loop_stabil,False
 jumlah_perubahan_tanda_routh,1
